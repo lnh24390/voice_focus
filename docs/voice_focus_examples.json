@@ -42,15 +42,6 @@
     "type": "stt.segment",
     "session_id": "demo-001",
     "utterance_id": 1,
-    "text": "마이크 테",
-    "start_ms": 1050,
-    "end_ms": null,
-    "is_final": false
-  },
-  {
-    "type": "stt.segment",
-    "session_id": "demo-001",
-    "utterance_id": 1,
     "text": "마이크 테스트",
     "start_ms": 1050,
     "end_ms": 2010,
@@ -146,7 +137,7 @@
   {
     "type": "stt.segment",
     "session_id": "demo-001",
-    "utterance_id": 3,
+    "utterance_id": 4,
     "text": "지금부터 발표를 시작하겠습니다",
     "start_ms": 5200,
     "end_ms": 7080,
