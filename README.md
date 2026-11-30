@@ -39,6 +39,7 @@
 
 - 인물 ID·박스, 입 움직임 여부, STT 텍스트(시작·종료 시각) 필드를 정의
 - JSON 예시 메시지를 작성
+- [필드 정의](docs/message_format.md) · [6인 JSON 예시](docs/voice_focus_examples.json)
 - ①②③에게 공유하고 의견을 받아 반영
 
 **Day 3 · 말풍선 UI 초안**

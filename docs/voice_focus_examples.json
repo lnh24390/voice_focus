@@ -1,0 +1,155 @@
+[
+  {
+    "type": "vision.frame",
+    "session_id": "demo-001",
+    "capture_ms": 1500,
+    "frame_width": 1280,
+    "frame_height": 720,
+    "people": [
+      {
+        "person_id": 1,
+        "bbox_xyxy": [70, 190, 240, 660],
+        "mouth_moving": false
+      },
+      {
+        "person_id": 2,
+        "bbox_xyxy": [255, 182, 425, 660],
+        "mouth_moving": true
+      },
+      {
+        "person_id": 3,
+        "bbox_xyxy": [445, 198, 610, 658],
+        "mouth_moving": false
+      },
+      {
+        "person_id": 4,
+        "bbox_xyxy": [640, 182, 810, 657],
+        "mouth_moving": false
+      },
+      {
+        "person_id": 5,
+        "bbox_xyxy": [825, 173, 992, 659],
+        "mouth_moving": null
+      },
+      {
+        "person_id": 6,
+        "bbox_xyxy": [1010, 195, 1180, 658],
+        "mouth_moving": false
+      }
+    ]
+  },
+  {
+    "type": "stt.segment",
+    "session_id": "demo-001",
+    "utterance_id": 1,
+    "text": "마이크 테",
+    "start_ms": 1050,
+    "end_ms": null,
+    "is_final": false
+  },
+  {
+    "type": "stt.segment",
+    "session_id": "demo-001",
+    "utterance_id": 1,
+    "text": "마이크 테스트",
+    "start_ms": 1050,
+    "end_ms": 2010,
+    "is_final": true
+  },
+  {
+    "type": "vision.frame",
+    "session_id": "demo-001",
+    "capture_ms": 3550,
+    "frame_width": 1280,
+    "frame_height": 720,
+    "people": [
+      {
+        "person_id": 1,
+        "bbox_xyxy": [70, 190, 240, 660],
+        "mouth_moving": false
+      },
+      {
+        "person_id": 2,
+        "bbox_xyxy": [255, 182, 425, 660],
+        "mouth_moving": false
+      },
+      {
+        "person_id": 3,
+        "bbox_xyxy": [445, 198, 610, 658],
+        "mouth_moving": false
+      },
+      {
+        "person_id": 4,
+        "bbox_xyxy": [640, 182, 810, 657],
+        "mouth_moving": true
+      },
+      {
+        "person_id": 5,
+        "bbox_xyxy": [825, 173, 992, 659],
+        "mouth_moving": false
+      },
+      {
+        "person_id": 6,
+        "bbox_xyxy": [1010, 195, 1180, 658],
+        "mouth_moving": null
+      }
+    ]
+  },
+  {
+    "type": "stt.segment",
+    "session_id": "demo-001",
+    "utterance_id": 2,
+    "text": "안녕하세요",
+    "start_ms": 3100,
+    "end_ms": 4030,
+    "is_final": true
+  },
+  {
+    "type": "vision.frame",
+    "session_id": "demo-001",
+    "capture_ms": 6100,
+    "frame_width": 1280,
+    "frame_height": 720,
+    "people": [
+      {
+        "person_id": 1,
+        "bbox_xyxy": [70, 190, 240, 660],
+        "mouth_moving": true
+      },
+      {
+        "person_id": 2,
+        "bbox_xyxy": [255, 182, 425, 660],
+        "mouth_moving": false
+      },
+      {
+        "person_id": 3,
+        "bbox_xyxy": [445, 198, 610, 658],
+        "mouth_moving": null
+      },
+      {
+        "person_id": 4,
+        "bbox_xyxy": [640, 182, 810, 657],
+        "mouth_moving": false
+      },
+      {
+        "person_id": 5,
+        "bbox_xyxy": [825, 173, 992, 659],
+        "mouth_moving": false
+      },
+      {
+        "person_id": 6,
+        "bbox_xyxy": [1010, 195, 1180, 658],
+        "mouth_moving": false
+      }
+    ]
+  },
+  {
+    "type": "stt.segment",
+    "session_id": "demo-001",
+    "utterance_id": 3,
+    "text": "지금부터 발표를 시작하겠습니다",
+    "start_ms": 5200,
+    "end_ms": 7080,
+    "is_final": true
+  }
+]
