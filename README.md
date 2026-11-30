@@ -100,3 +100,18 @@
 </details>
 
 공통 업무와 최신 진행 상태는 [Voice Focus 작업표](https://docs.google.com/spreadsheets/d/1VAoUZtMIKrxa0aBEbuFzzWiPScIsUTRI/edit?gid=1821804924#gid=1821804924)에서 확인할 수 있습니다.
+
+# 설치 과정 (Jetson 라이브러리·컨테이너 설치 착수 (①와 짝))
+
+## 컨테이너 생성 
+```
+sudo docker run -it \  
+    --name [ name  ] \             
+    --runtime=nvidia \  
+    --network=host \  
+    --ipc=host \  
+    -v ~/jetson-project:/workspace \  
+    -w /workspace \  
+    --entrypoint /bin/bash \  
+    jetson-av:stable
+```
