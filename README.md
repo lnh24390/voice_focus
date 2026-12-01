@@ -85,6 +85,28 @@
 
 공통 업무와 최신 진행 상태는 [Voice Focus 작업표](https://docs.google.com/spreadsheets/d/1VAoUZtMIKrxa0aBEbuFzzWiPScIsUTRI/edit?gid=1821804924#gid=1821804924)에서 확인할 수 있습니다.
 
+
+## Day 3 · 말풍선 UI 데모
+
+[speech_bubbles.py](speech_bubbles.py)는 카메라 없이 가상 인물 3명의 OpenCV 프레임을 만들고, 각 추적 박스 옆에 한글 자막을 그립니다.
+
+| 추적 ID | 데모 자막 |
+| --- | --- |
+| 1 | 마이크 테스트 |
+| 2 | 안녕하세요 |
+| 3 | 지금부터 발표를 시작하겠습니다 |
+
+```bash
+python -m pip install opencv-python numpy Pillow
+python speech_bubbles.py
+```
+
+저장소 루트에서 실행하면 `speech_bubbles_demo.png`가 생성됩니다. GUI 환경에서는 `--show`로 창을 열 수 있습니다. PyCharm에서는 `speech_bubbles.py`를 실행하면 됩니다.
+
+Windows에서는 맑은 고딕을, Ubuntu·Jetson에서는 `fonts-nanum` 패키지의 나눔고딕을 기본 경로에서 찾습니다. 다른 한글 TTF/TTC는 `--font "/path/to/font.ttf"`로 지정할 수 있습니다. OpenCV가 설치된 Jetson 환경에서는 기존 OpenCV를 사용할 수 있습니다.
+
+통합할 때는 폰트를 한 번 로드하고 `draw_speech_bubbles(frame, vision_message["people"], captions, font)`를 프레임마다 호출합니다. `captions`는 화자 매칭 결과로 만든 `{person_id: str}` 매핑입니다. 함수는 원본 크기의 BGR 프레임에 직접 그립니다. 오른쪽, 왼쪽, 위, 아래 순으로 배치 후보를 확인하고 박스와 기존 말풍선을 피합니다. 본문은 최대 세 줄이며, 공간이 부족해 배치할 수 없는 말풍선은 생략합니다.
+
 ## Voice Focus 모듈 간 JSON 메시지
 
 상태: Day 2 검토 초안
