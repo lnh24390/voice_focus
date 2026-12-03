@@ -1,11 +1,13 @@
 """Match finalized STT segments to mouth motion on the shared session clock.
 
-Run from the repository root:
+Run without arguments for a demo, or pass a JSON input file:
+    python speaker_matching.py
     python speaker_matching.py docs/voice_focus_examples.json
 """
 
 import argparse
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -73,13 +75,59 @@ def match_speaker(vision_frames, segment, *, max_frame_ms=50):
     }
 
 
+def demo_messages():
+    """Build a small example for running the script without a JSON file."""
+    session_id = "demo"
+    # 1번은 100ms, 2번은 50ms 동안 입을 움직인 입력을 만듭니다.
+    frames = [
+        {
+            "type": "vision.frame",
+            "session_id": session_id,
+            "capture_ms": capture_ms,
+            "people": [
+                {"person_id": 1, "mouth_moving": True},
+                {"person_id": 2, "mouth_moving": capture_ms == 100},
+            ],
+        }
+        for capture_ms in (100, 150)
+    ]
+    segment = {
+        "type": "stt.segment",
+        "session_id": session_id,
+        "start_ms": 100,
+        "end_ms": 200,
+        "is_final": True,
+        "text": "마이크 테스트",
+    }
+    return [*frames, segment]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("input", type=Path, help="JSON array of Voice Focus messages")
+    parser.add_argument(
+        "input",
+        type=Path,
+        nargs="?",
+        help="Voice Focus JSON file (default: repository example or built-in demo)",
+    )
     args = parser.parse_args()
 
-    with args.input.open(encoding="utf-8-sig") as input_file:
-        messages = json.load(input_file)
+    # 인자가 없으면 실행 디렉터리와 관계없이 스크립트 옆의 예제 경로를 찾습니다.
+    input_path = args.input
+    if input_path is None:
+        example_path = Path(__file__).resolve().parent / "docs" / "voice_focus_examples.json"
+        if example_path.is_file():
+            input_path = example_path
+
+    if input_path is None:
+        print("예제 JSON이 없어 내장 데모를 실행합니다.", file=sys.stderr)
+        messages = demo_messages()
+    else:
+        try:
+            with input_path.open(encoding="utf-8-sig") as input_file:
+                messages = json.load(input_file)
+        except (OSError, ValueError) as error:
+            parser.error(f"{input_path}: {error}")
     # 전체 비전 프레임 이력을 뽑아 같은 세션의 확정 발화와 비교합니다.
     vision_frames = [message for message in messages if message["type"] == "vision.frame"]
 
