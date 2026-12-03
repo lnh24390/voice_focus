@@ -107,6 +107,34 @@ Windows에서는 맑은 고딕을, Ubuntu·Jetson에서는 `fonts-nanum` 패키�
 
 통합할 때는 폰트를 한 번 로드하고 `draw_speech_bubbles(frame, vision_message["people"], captions, font)`를 프레임마다 호출합니다. `captions`는 화자 매칭 결과로 만든 `{person_id: str}` 매핑입니다. 함수는 원본 크기의 BGR 프레임에 직접 그립니다. 오른쪽, 왼쪽, 위, 아래 순으로 배치 후보를 확인하고 박스와 기존 말풍선을 피합니다. 본문은 최대 세 줄이며, 공간이 부족해 배치할 수 없는 말풍선은 생략합니다.
 
+## Day 5 · 융합 모듈 초안
+
+[speaker_matching.py](speaker_matching.py)는 인물별 입 움직임과 확정 STT 발화 구간을 비교해, 발화마다 화자 ID와 인식 텍스트를 JSON 한 줄로 출력합니다.
+
+| 입력 메시지 | 사용하는 필드 |
+| --- | --- |
+| `vision.frame` | `session_id`, `capture_ms`, `people[].person_id`, `people[].mouth_moving` |
+| `stt.segment` | `session_id`, `start_ms`, `end_ms`, `is_final`, `text` |
+
+1. 같은 세션의 비전 프레임을 촬영 시각순으로 정렬합니다.
+2. 각 프레임의 입 움직임 상태를 다음 프레임까지, 기본값으로 최대 50ms만 적용합니다.
+3. `mouth_moving: true`인 시간과 확정 발화 구간 `[start_ms, end_ms)`이 겹치는 길이를 인물별로 합산합니다.
+4. 겹친 시간이 가장 긴 인물의 `person_id`와 STT `text`를 출력합니다. 동률이거나 겹친 시간이 없으면 `person_id`는 `null`입니다.
+
+저장소 루트에서 [6인 예제 JSON](docs/voice_focus_examples.json)의 경로를 지정해 실행합니다. Python 표준 라이브러리만 사용합니다.
+
+```bash
+python -X utf8 speaker_matching.py docs/voice_focus_examples.json
+```
+
+```jsonl
+{"person_id": 2, "text": "마이크 테스트"}
+{"person_id": 4, "text": "안녕하세요"}
+{"person_id": 1, "text": "지금부터 발표를 시작하겠습니다"}
+```
+
+예제 발화 3건에서 위 결과를 확인했습니다. 모의 프레임으로 시간 겹침, 동률, 입 움직임 판단 불가를 확인했습니다. 카메라와 마이크를 연결한 실시간 검증은 후속 통합 단계에서 진행합니다.
+
 ## Voice Focus 모듈 간 JSON 메시지
 
 상태: Day 2 검토 초안
