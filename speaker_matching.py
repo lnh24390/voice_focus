@@ -112,12 +112,24 @@ def main():
     )
     args = parser.parse_args()
 
-    # 인자가 없으면 실행 디렉터리와 관계없이 스크립트 옆의 예제 경로를 찾습니다.
     input_path = args.input
     if input_path is None:
-        example_path = Path(__file__).resolve().parent / "docs" / "voice_focus_examples.json"
-        if example_path.is_file():
-            input_path = example_path
+        # 실행 디렉터리와 관계없이 스크립트가 있는 폴더를 기준으로 찾습니다.
+        script_dir = Path(__file__).resolve().parent
+        candidates = [
+            script_dir / "voice_focus_examples.json",
+            script_dir / "docs" / "voice_focus_examples.json",
+        ]
+        # 다운로드할 때 번호가 붙은 파일은 후보가 하나인 경우에만 사용합니다.
+        numbered_examples = [
+            path for path in script_dir.glob("voice_focus_examples (*).json")
+            if path.is_file() and path.stem.rsplit(" (", 1)[-1][:-1].isdecimal()
+        ]
+        if len(numbered_examples) == 1:
+            candidates.insert(1, numbered_examples[0])
+        input_path = next((path for path in candidates if path.is_file()), None)
+        if input_path is None and len(numbered_examples) > 1:
+            parser.error("예제 JSON이 여러 개 있습니다. 사용할 파일 경로를 지정하세요.")
 
     if input_path is None:
         print("예제 JSON이 없어 내장 데모를 실행합니다.", file=sys.stderr)
