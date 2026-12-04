@@ -1,0 +1,70 @@
+# syntax=docker/dockerfile:1.7
+# Jetson Orin host: L4T R36.5.2 / JetPack 6.x / ARM64 / Python 3.10
+# Build only after jetson-av:1.5 is available locally.
+ARG BASE_IMAGE=jetson-av:1.5-base
+FROM ${BASE_IMAGE} AS ct2-builder
+USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+ARG CT2_VERSION=4.8.5
+ARG BUILD_JOBS=2
+RUN set -eux; \
+    test "$(uname -m)" = aarch64; \
+    python3 -c 'import sys; assert sys.version_info[:2] == (3, 10)'; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends build-essential git ca-certificates python3-dev python3-venv; \
+    if ! test -x /usr/local/cuda/bin/nvcc; then \
+        apt-get install -y --no-install-recommends cuda-toolkit-12-6; \
+    fi; \
+    if ! { find /usr/include /usr/local/cuda/include /usr/local/cuda/targets/aarch64-linux/include -name cudnn.h -print 2>/dev/null || true; } | grep cudnn.h; then \
+        apt-get install -y --no-install-recommends libcudnn9-dev-cuda-12; \
+    fi; \
+    /usr/local/cuda/bin/nvcc --version; \
+    /usr/local/cuda/bin/nvcc --version | grep -E 'release 12\.6(,|[[:space:]]|$)'; \
+    rm -rf /var/lib/apt/lists/*
+ENV PATH=/usr/local/cuda/bin:${PATH}
+RUN --mount=type=cache,id=jetson-av-pip-arm64-py310,target=/root/.cache/pip,sharing=locked <<'BASH'
+set -eux
+unset PIP_NO_CACHE_DIR
+export PIP_CACHE_DIR=/root/.cache/pip
+python3 -m venv /opt/ct2-buildenv
+/opt/ct2-buildenv/bin/python -m pip install 'cmake>=3.24,<4' wheel
+git clone --depth 1 --branch "v${CT2_VERSION}" --recurse-submodules --shallow-submodules https://github.com/OpenNMT/CTranslate2.git /tmp/ct2
+cd /tmp/ct2
+/opt/ct2-buildenv/bin/cmake -S . -B build \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/opt/ctranslate2 \
+    -DWITH_CUDA=ON -DWITH_CUDNN=ON -DWITH_MKL=OFF \
+    -DOPENMP_RUNTIME=COMP -DCUDA_ARCH_LIST=8.7 \
+    -DCMAKE_CUDA_ARCHITECTURES=87 -DBUILD_CLI=OFF -DBUILD_TESTS=OFF
+/opt/ct2-buildenv/bin/cmake --build build --parallel "$BUILD_JOBS"
+/opt/ct2-buildenv/bin/cmake --install build
+cd python
+/opt/ct2-buildenv/bin/python -m pip install -r install_requirements.txt
+mkdir -p /tmp/ct2-wheel
+CTRANSLATE2_ROOT=/opt/ctranslate2 /opt/ct2-buildenv/bin/python setup.py bdist_wheel --dist-dir /tmp/ct2-wheel
+BASH
+
+# Build tools and CUDA development packages stay out of the final image.
+FROM ${BASE_IMAGE}
+USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+# Inherit CAMERA_DEVICE=/dev/video0, YOLO_MODEL_PATH=/models/yolo26n.pt
+# and FACE_MODEL_PATH=/models/face_landmarker.task from jetson-av:1.5.
+# Hugging Face model cache is kept on the host via a runtime bind mount.
+ENV HF_HOME=/workspace/models/hf
+ARG FW_VERSION=1.2.1
+ARG CT2_VERSION=4.8.5
+COPY --from=ct2-builder /opt/ctranslate2/ /opt/ctranslate2/
+RUN printf '%s\n' /opt/ctranslate2/lib /opt/ctranslate2/lib64 > /etc/ld.so.conf.d/ctranslate2.conf && ldconfig
+# Bind the locally built wheel rather than copying it into an image layer.
+# Constrain all existing Python distributions; do not upgrade the AV stack.
+RUN --mount=type=bind,source=scripts/install_faster_whisper.py,target=/tmp/install_faster_whisper.py,readonly \
+    --mount=type=cache,id=jetson-av-pip-arm64-py310,target=/root/.cache/pip,sharing=locked \
+    --mount=type=bind,from=ct2-builder,source=/tmp/ct2-wheel,target=/tmp/ct2-wheel,readonly \
+    env -u PIP_NO_CACHE_DIR PIP_CACHE_DIR=/root/.cache/pip \
+    python3 /tmp/install_faster_whisper.py "${FW_VERSION}" "${CT2_VERSION}"
+
+# Do not request GPU during docker build; validate CUDA at docker run.
+# Bundled YOLO and Face Landmarker weights remain in /models (base image).
+# Faster-Whisper weights are not bundled; bind-mount a host directory to HF_HOME.
