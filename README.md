@@ -41,7 +41,7 @@
 | --- | --- | --- |
 | 임민호 · Jetson | [`minho/README.md`](https://github.com/lnh24390/voice_focus/blob/minho/README.md) | Jetson 환경 구성, NVIDIA 런타임 Docker 컨테이너 실행 예시, 모델 동시 구동·최적화 작업 계획 |
 | 이재용 · STT | [`jeayong/README.md`](https://github.com/lnh24390/voice_focus/blob/jeayong/README.md) | [STT 비교/CER](https://github.com/lnh24390/voice_focus/blob/jeayong/compare_stt.py), [Whisper 파인튜닝](https://github.com/lnh24390/voice_focus/blob/jeayong/finetune_whisper.py), [Zeroth 전처리](https://github.com/lnh24390/voice_focus/blob/jeayong/prepare_zeroth.py), [학습 환경 점검](https://github.com/lnh24390/voice_focus/blob/jeayong/check_train_env.py) |
-| 최모세 · 비전 | [`mosae/README.md`](https://github.com/lnh24390/voice_focus/blob/mosae/README.md) | YOLO11 인물 검출, 추적 ID·얼굴 크롭, MediaPipe 입술 랜드마크 및 입 움직임 판단 개발 계획 |
+| 최모세 · 비전 | [`mosae/README.md`](https://github.com/lnh24390/voice_focus/blob/mosae/README.md) | [인물 추적](https://github.com/lnh24390/voice_focus/blob/mosae/person_tracking.py), [얼굴 크롭](https://github.com/lnh24390/voice_focus/blob/mosae/face_crop_function.py), [입술 거리 실험](https://github.com/lnh24390/voice_focus/blob/mosae/lip_distance_test.py), [가림 시험](https://github.com/lnh24390/voice_focus/blob/mosae/occlusion_test.py), [추적·입술 JSON 출력](https://github.com/lnh24390/voice_focus/blob/mosae/tracking_lip_output.py) |
 | 이남호 · 융합/UI | [`namho/README.md`](https://github.com/lnh24390/voice_focus/blob/namho/README.md) | [말풍선 데모](https://github.com/lnh24390/voice_focus/blob/namho/speech_bubbles.py), [발화자 매칭](https://github.com/lnh24390/voice_focus/blob/namho/speaker_matching.py), [STT+얼굴 추적 통합 실행](https://github.com/lnh24390/voice_focus/blob/namho/stt_face_tracking.py) |
 
 ### 현재까지 확인한 작업
@@ -50,12 +50,13 @@
 
 **융합/UI**: `namho` 브랜치의 `speech_bubbles.py`는 3명의 가상 인물에 한글 말풍선을 표시하는 데모이고, `speaker_matching.py`는 확정된 음성 구간과 인물별 입 움직임 구간의 겹침으로 화자 ID를 추정합니다. `stt_face_tracking.py`는 실시간 마이크 VAD·faster-whisper STT·웹캠 입 움직임을 같은 시간축에 동기화하고 웹 출력/JSONL 저장을 연결하는 통합 실행 코드입니다. 이 파일은 `stt_vad_stream.py`, `lip_speaker.py`, `Vision/face_tracking.py` 모듈에 의존하므로 필요한 모듈이 함께 준비되어야 실행됩니다.
 
-**비전/Jetson**: `mosae`·`minho` 브랜치 README에는 검출·추적·랜드마크 작업, Jetson 설치 및 동시 구동 테스트 계획이 정리되어 있습니다. 실제 장치에서의 최종 FPS·지연·메모리·3명 화자 인식률은 이 통합 문서에서 검증된 결과로 간주하지 않습니다.
+**비전/Jetson**: `mosae` 브랜치에는 YOLO11·ByteTrack 인물 추적, 얼굴 후보 크롭, 최대 5명의 MediaPipe 랜드마크, 거리별 유지율·FPS 기록, 가림 전후 ID 비교, 입술 좌표/MAR의 JSONL 진단 출력 코드가 있습니다. [전체 프레임·ROI 비교 실험](https://github.com/lnh24390/voice_focus/blob/mosae/lip_crop_comparison.py)도 포함됩니다. **`mouth_visible`은 사용자가 지정하는 수동 가림 레이블로 자동 발화 판정 `mouth_moving`과 다릅니다.** 비전 데이터의 `track_id`, `person_xyxy`, 타임스탬프는 공통 JSON 규약으로 변환해야 합니다. `minho` 브랜치에는 Jetson 설치 및 동시 구동 테스트 계획과 Docker 예시가 있습니다. 최종 FPS·지연·메모리·화자 인식률은 별도 실측 검증이 필요합니다.
 
 ### 인터페이스와 공통 예제
 
 - [공통 JSON 메시지 정의](docs/message_format.md) — `vision.frame`, `stt.segment`, `session_id`, 인물 ID, 음성 구간 및 타임스탬프 등 모듈 간 메시지 규약.
 - [6인 예시 JSON](docs/voice_focus_examples.json) — 통합 및 발화자 매칭에 사용하는 예제 메시지.
+- [비전 브랜치 구현·실험 설명](https://github.com/lnh24390/voice_focus/blob/mosae/README.md) — 인물 추적, 입술 랜드마크, 가림 실험, JSONL 진단 데이터와 실행 주의사항.
 - [STT 브랜치 인수인계·실험 자료](https://github.com/lnh24390/voice_focus/tree/jeayong) — 음성 비교, 학습 관련 스크립트와 데이터.
 - [융합 브랜치 실행 절차](https://github.com/lnh24390/voice_focus/blob/namho/README.md#통합-실행--stt--얼굴-추적-stt_face_trackingpy) — 실행 옵션과 환경 의존성 설명.
 
