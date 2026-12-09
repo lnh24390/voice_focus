@@ -114,4 +114,79 @@
 
 </details>
 
+## 2026-12-09 기준 · 음성/STT 브랜치 구현 현황
+
+> 아래 내용은 `jeayong` 브랜치에 실제 저장된 소스와 데이터 메타데이터를 기준으로 정리한 구현 현황입니다. 최초 일정표의 완료 기준을 모두 충족했다는 의미는 아닙니다. 각 명령은 저장소 루트에서 실행합니다.
+
+### 구현된 구성요소
+
+| 파일 | 구현 내용 |
+| --- | --- |
+| [`compare_stt.py`](compare_stt.py) | 마이크 레벨 확인·거리별 문장 녹음, STT 후보 평가 및 CER 계산, 결과 CSV 재채점, 교실 소음 녹음·SNR별 합성, 긴 대화 녹음·발화 분할, `selftest` |
+| [`prepare_zeroth.py`](prepare_zeroth.py) | Zeroth-Korean Parquet 수집/읽기, 음성·텍스트 전처리, 화자 기준 train/dev 분리, TSV 매니페스트 및 보고서 생성 |
+| [`finetune_whisper.py`](finetune_whisper.py) | 한국어 Whisper 학습·평가 파이프라인. 전체 파인튜닝/LoRA, mixed precision, gradient accumulation/checkpointing, 데이터 증강 및 고정 평가셋 지원 |
+| [`check_train_env.py`](check_train_env.py) | 학습 의존성·CUDA/VRAM·bf16·FLAC 지원·디스크 여유 점검 |
+| [`debug_audio.py`](debug_audio.py), [`debug_sherpa.py`](debug_sherpa.py) | 입력 음향 지표 및 sherpa-onnx 디코딩 점검용 진단 스크립트 |
+
+### 데이터 준비 현황
+
+[`data/manifests/zeroth_report.json`](data/manifests/zeroth_report.json)에 기록된 결과:
+
+| 항목 | 발화 수 | 음성 길이 |
+| --- | ---: | ---: |
+| train | 19,569개 | 45.4시간 |
+| dev | 300개 | 0.72시간 |
+| test_zeroth | 457개 | 1.19시간 |
+
+- 소스: `kresnik/zeroth_korean`; 난수 시드 42; 숫자 표기 정규화 적용.
+- train 화자 102명, dev 분리 화자 3명(`109`, `123`, `195`). dev 화자의 발화 554개 및 dev와 문장이 겹치는 2,140개를 학습 분리 과정에서 제외했다고 보고됨.
+- 공식 test의 457개 문장 가운데 416개가 train 문장과 겹친다고 보고되었습니다. **따라서 해당 공식 test 결과만으로 일반화 성능 향상을 주장해서는 안 됩니다.** 별도의 중복 없는 고정 평가셋 결과를 확인해야 합니다.
+- 저장소에는 `data/ref.tsv`, `data/wavs/`의 거리별 녹음, `dialogue.wav` 및 `dialogue_raw.wav` 등 시험용 음성 파일도 있습니다. 파일 존재만으로 인식 성공·CER 개선 여부를 판정하지 않습니다.
+
+### 주요 실행 명령
+
+필요한 Python 패키지, STT 모델 파일과 마이크/학습 장치를 먼저 준비하세요. 특정 백엔드는 별도 모델 또는 런타임이 필요합니다.
+
+```bash
+# 학습 환경 점검
+python check_train_env.py
+
+# CER 및 음성 처리 로직의 자체 테스트
+python compare_stt.py selftest
+
+# 마이크 입력 레벨 확인과 1m 발화 녹음
+python compare_stt.py level
+python compare_stt.py record --dist 1m
+
+# faster-whisper를 사용한 평가 (모델/장치 준비 필요)
+python compare_stt.py eval --backends faster-whisper:base --device cuda --out results.csv
+
+# 소음 조건별 테스트 데이터 합성
+python compare_stt.py mix --snr 20 10 5 --pink
+
+# Zeroth-Korean 매니페스트 생성 (다운로드 가능 환경 또는 로컬 Parquet 필요)
+python prepare_zeroth.py --digits
+
+# Whisper 학습 코드 소량 점검 / 본 학습 구성 예시
+python finetune_whisper.py --smoke --num-workers 0
+python finetune_whisper.py --model openai/whisper-base --method full --out runs/run1
+```
+
+`compare_stt.py eval`의 백엔드 인자 표기는 실행 중 `python compare_stt.py eval --help` 및 소스의 `build_backends()`에서 다시 확인하세요. 위 명령은 실행 예시이며 이 문서를 갱신하면서 실제 학습이나 실시간 인식을 수행하지 않았습니다.
+
+### 현재 검증 상태 및 후속 작업
+
+| 영역 | 확인한 상태 | 다음 검증 |
+| --- | --- | --- |
+| STT 후보 평가 | 평가·CER 계산 기능 구현 | 같은 음원에서 모델별 CER·처리 시간 측정 결과 정리 |
+| 녹음/소음 분석 | 거리별 녹음·SNR 합성·대화 분할 코드와 일부 음성 자료 존재 | 실제 녹음 장비에서 재실행 및 조건별 비교 |
+| 학습 데이터 | Zeroth 분할 매니페스트·보고서 존재 | 데이터 이용 조건 확인 및 평가셋 중복 관리 |
+| Whisper 파인튜닝 | 전체 학습/LoRA, smoke test, 평가 코드 구현 | 학습 로그·체크포인트·학습 전후 CER 검증 |
+| 실시간 스트리밍 STT | 이 브랜치의 파일 목록에서 별도 스트리밍 STT 실행 모듈을 확인하지 못함 | VAD 연동, 확정 발화 구간과 시간정보 출력 |
+| Jetson 이식 | 이 브랜치에 실기기 실행 결과·지연·메모리 비교가 확인되지 않음 | 장치에서 실행 후 지연·CER·메모리 측정 및 기록 |
+
+성능 수치, 파인튜닝 완료 여부, 최종 모델 채택 여부는 근거 로그가 확인된 뒤 README에 추가해야 합니다. 팀 통합을 위한 STT 출력은 확정 발화 기준 `session_id`, `utterance_id`, `start_ms`, `end_ms`, `is_final`, `text` 등 공통 메시지 형식과 맞춰 검증해야 합니다.
+
+---
+
 공통 업무와 최신 진행 상태는 [Voice Focus 작업표](https://docs.google.com/spreadsheets/d/1VAoUZtMIKrxa0aBEbuFzzWiPScIsUTRI/edit?gid=1821804924#gid=1821804924)에서 확인할 수 있습니다.
