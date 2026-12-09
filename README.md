@@ -135,6 +135,60 @@ python -X utf8 speaker_matching.py docs/voice_focus_examples.json
 
 예제 발화 3건에서 위 결과를 확인했습니다. 모의 프레임으로 시간 겹침, 동률, 입 움직임 판단 불가를 확인했습니다. 카메라와 마이크를 연결한 실시간 검증은 후속 통합 단계에서 진행합니다.
 
+## 통합 실행 · STT + 얼굴 추적 (`stt_face_tracking.py`)
+
+[stt_face_tracking.py](stt_face_tracking.py)는 **마이크 실시간 음성 인식(STT)**과 **웹캠 얼굴 추적/입 움직임 분석**을 하나의 세션에서 실행하고, 음성 구간과 영상 시각을 맞춰 화자를 추정하는 통합 실행 스크립트입니다.
+
+### 처리 흐름
+
+1. `sounddevice`로 모노 마이크 오디오를 수집하고 `stt_vad_stream`의 VAD로 발화 구간을 나눕니다. 시작할 때 짧은 주변 소음 보정 구간이 있습니다.
+2. `faster-whisper` 기반 STT 모듈에서 확정된 발화 텍스트와 단어별(가능한 경우) 시간 정보를 얻습니다. 단어 시각이 유효하지 않으면 세그먼트 시각을 대신 사용합니다.
+3. `Vision.face_tracking`에서 수집된 입 움직임 프레임을 음성 구간과 동기화합니다. 카메라가 늦게 도착할 경우 `--av-offset-ms`로 보정합니다.
+4. `lip_speaker`의 `speaker_turns`, `speech_envelope`로 화자 후보를 분석하고 결과를 영상 웹 스트림에 전달합니다.
+5. 확정 결과를 터미널에 출력하며 `--out`을 지정하면 발화별 JSONL로 저장합니다. 화자를 확정할 수 없으면 `speaker_id: null`이 가능합니다.
+
+### 실행 환경 및 주의사항
+
+- Python 3 환경에서 실행하며, 마이크·카메라가 연결되어 있어야 합니다.
+- 이 파일에서 사용하는 외부 패키지는 `sounddevice`(PortAudio), STT 모델용 `faster-whisper`/`ctranslate2`, 비전 서버용 OpenCV·FastAPI·Uvicorn 등입니다. **정확한 설치 목록은 각 모듈의 의존성에 따릅니다.**
+- **직접 import하는 프로젝트 모듈**: `stt_vad_stream.py`, `lip_speaker.py`, `Vision/face_tracking.py`. 현재 `namho` 브랜치 루트에는 이 모듈들이 없으므로, 통합 코드와 호환되는 버전을 추가하거나 Python import 경로에 제공해야 실행할 수 있습니다. 이 스크립트 하나만 내려받아서는 실행되지 않습니다.
+- 기본 STT 모델은 `small`, 언어는 `ko`, 장치는 `cuda`, 연산 모드는 `float16`입니다. GPU가 없으면 설치된 STT 실행 환경에 맞춰 `--device cpu --compute-type int8` 등을 지정합니다.
+- `--offline`은 이미 내려받은 로컬 모델을 사용할 때 선택합니다. 초기 모델 다운로드가 필요한 경우 인터넷 연결이 필요할 수 있습니다.
+
+### 실행 예시
+
+```bash
+# CUDA 지원 여부 확인(ctranslate2 필요)
+python stt_face_tracking.py --check-cuda
+
+# 마이크 장치 번호 확인(sounddevice 필요)
+python stt_face_tracking.py --list-devices
+
+# 기본 실행: 한국어 / small / CUDA float16
+python stt_face_tracking.py
+
+# 마이크 지정 + STT 결과 파일 저장 + 웹 포트 지정
+python stt_face_tracking.py --mic-index 1 --out results.jsonl --port 8765
+
+# CPU 사용 예시
+python stt_face_tracking.py --device cpu --compute-type int8
+```
+
+서버가 정상적으로 시작되면 기본 포트는 `PORT` 환경변수 또는 `8000`이며, `--host` 기본값은 `0.0.0.0`입니다. 브라우저 접속 경로와 화면 구성은 `Vision.face_tracking` 모듈의 라우트 정의를 따릅니다. 외부 네트워크에 공개할 경우 접근 제한을 설정하세요.
+
+| 주요 옵션 | 기본값 | 설명 |
+| --- | --- | --- |
+| `--model` | `STT_MODEL_PATH` 또는 `small` | STT 모델 이름/로컬 경로 |
+| `--device`, `--compute-type` | `cuda`, `float16` | 추론 장치/연산 정밀도 |
+| `--language`, `--beam-size` | `ko`, `5` | 인식 언어/빔 탐색 크기 |
+| `--mic-index`, `--gain-db` | 자동, `0` | 입력 마이크/음량 보정 |
+| `--min-silence`, `--max-seg` | `0.45`, `15.0` | VAD 종료 침묵·최대 발화 길이(초) |
+| `--av-offset-ms` | `0` | 영상이 오디오보다 늦을 때 양수로 보정(ms) |
+| `--out` | 미설정 | 발화 결과 JSONL 파일 경로 |
+| `--host`, `--port` | `0.0.0.0`, `PORT` 또는 `8000` | 비전 웹 서버 바인딩 |
+
+JSONL 출력에는 `start`, `end`, `text`, `speaker_id`, `scores`, `lip_reasons`, `lip_similarity`, `latency`, `proc`, `stt_s`, `dur`, `session_start_ns` 등이 포함됩니다. 시간 구간은 초 단위이고, `latency`, `proc`, `stt_s`, `dur` 역시 초 단위입니다. 실제 장치에서의 동작·정확도·지연 시간은 별도로 검증해야 합니다.
+
 ## Voice Focus 모듈 간 JSON 메시지
 
 상태: Day 2 검토 초안
