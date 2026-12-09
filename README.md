@@ -30,3 +30,39 @@
 
 - 실시간 자막 시스템의 개발 배경, 구성, 추진 일정과 검증 계획을 정리했습니다. [프로젝트 수행계획서](https://docs.google.com/document/d/1JeGlGCsKwL7tt9XcfGnl0qA_tdnhMQhP/edit#heading=h.5mtpw8vlgiji)
 - 오디오·비전 융합 실시간 자막 프로토타입의 기능, 성능, 인터페이스와 검증 기준을 정리했습니다. [요구사항 명세서](https://docs.google.com/document/d/1G0p3e8qiZRAlw7C18ZzUILZIxEHK2cvl/edit#heading=h.bd299wrb2v53)
+
+## 브랜치별 개발 현황 통합 (2026-12-09 기준)
+
+> 이 문서는 프로젝트의 공통 진입점입니다. 각 팀원 브랜치의 README에 기록된 작업 내용과 자료 링크를 모아 안내합니다. **브랜치에만 있는 파일은 반드시 해당 브랜치 링크로 연결**하며, 이 문서에 소개되었다는 이유로 소스 코드가 `main`에 병합된 것은 아닙니다. 작업 일정은 완료 실적이 아닌 계획일 수 있습니다.
+
+### 팀별 README 및 자료
+
+| 담당 | 상세 README | 주요 작업·자료 |
+| --- | --- | --- |
+| 임민호 · Jetson | [`minho/README.md`](https://github.com/lnh24390/voice_focus/blob/minho/README.md) | Jetson 환경 구성, NVIDIA 런타임 Docker 컨테이너 실행 예시, 모델 동시 구동·최적화 작업 계획 |
+| 이재용 · STT | [`jeayong/README.md`](https://github.com/lnh24390/voice_focus/blob/jeayong/README.md) | [STT 비교/CER](https://github.com/lnh24390/voice_focus/blob/jeayong/compare_stt.py), [Whisper 파인튜닝](https://github.com/lnh24390/voice_focus/blob/jeayong/finetune_whisper.py), [Zeroth 전처리](https://github.com/lnh24390/voice_focus/blob/jeayong/prepare_zeroth.py), [학습 환경 점검](https://github.com/lnh24390/voice_focus/blob/jeayong/check_train_env.py) |
+| 최모세 · 비전 | [`mosae/README.md`](https://github.com/lnh24390/voice_focus/blob/mosae/README.md) | YOLO11 인물 검출, 추적 ID·얼굴 크롭, MediaPipe 입술 랜드마크 및 입 움직임 판단 개발 계획 |
+| 이남호 · 융합/UI | [`namho/README.md`](https://github.com/lnh24390/voice_focus/blob/namho/README.md) | [말풍선 데모](https://github.com/lnh24390/voice_focus/blob/namho/speech_bubbles.py), [발화자 매칭](https://github.com/lnh24390/voice_focus/blob/namho/speaker_matching.py), [STT+얼굴 추적 통합 실행](https://github.com/lnh24390/voice_focus/blob/namho/stt_face_tracking.py) |
+
+### 현재까지 확인한 작업
+
+**음성 인식(STT)**: `jeayong` 브랜치에 마이크 레벨 확인, 거리별 녹음, STT 백엔드 비교, 문자 오류율(CER) 평가, 소음 합성, 대화 분할, Whisper 전체 학습/LoRA 학습 및 평가 코드가 있습니다. [Zeroth-Korean 데이터 분할 보고서](https://github.com/lnh24390/voice_focus/blob/jeayong/data/manifests/zeroth_report.json)의 기록상 train 19,569개(45.4시간), dev 300개(0.72시간), test 457개(1.19시간)입니다. 단, test 문장 457개 중 416개가 train 문장과 일치한다고 기록되어 있으므로, 독립 평가의 근거로는 주의가 필요합니다. 파인튜닝 완료·성능 향상은 별도 로그로 확인해야 합니다.
+
+**융합/UI**: `namho` 브랜치의 `speech_bubbles.py`는 3명의 가상 인물에 한글 말풍선을 표시하는 데모이고, `speaker_matching.py`는 확정된 음성 구간과 인물별 입 움직임 구간의 겹침으로 화자 ID를 추정합니다. `stt_face_tracking.py`는 실시간 마이크 VAD·faster-whisper STT·웹캠 입 움직임을 같은 시간축에 동기화하고 웹 출력/JSONL 저장을 연결하는 통합 실행 코드입니다. 이 파일은 `stt_vad_stream.py`, `lip_speaker.py`, `Vision/face_tracking.py` 모듈에 의존하므로 필요한 모듈이 함께 준비되어야 실행됩니다.
+
+**비전/Jetson**: `mosae`·`minho` 브랜치 README에는 검출·추적·랜드마크 작업, Jetson 설치 및 동시 구동 테스트 계획이 정리되어 있습니다. 실제 장치에서의 최종 FPS·지연·메모리·3명 화자 인식률은 이 통합 문서에서 검증된 결과로 간주하지 않습니다.
+
+### 인터페이스와 공통 예제
+
+- [공통 JSON 메시지 정의](docs/message_format.md) — `vision.frame`, `stt.segment`, `session_id`, 인물 ID, 음성 구간 및 타임스탬프 등 모듈 간 메시지 규약.
+- [6인 예시 JSON](docs/voice_focus_examples.json) — 통합 및 발화자 매칭에 사용하는 예제 메시지.
+- [STT 브랜치 인수인계·실험 자료](https://github.com/lnh24390/voice_focus/tree/jeayong) — 음성 비교, 학습 관련 스크립트와 데이터.
+- [융합 브랜치 실행 절차](https://github.com/lnh24390/voice_focus/blob/namho/README.md#통합-실행--stt--얼굴-추적-stt_face_trackingpy) — 실행 옵션과 환경 의존성 설명.
+
+**메시지 통합 주의:** 공통 메시지 규약의 `person_id`, `start_ms`/ `end_ms`와 통합 실행 스크립트의 `speaker_id`, `start`/ `end`(초 단위)는 그대로 같은 형식이 아닙니다. 최종 통합 전에 ID 의미와 밀리초/초 단위를 명시적으로 매핑해야 합니다. 실시간 STT는 확정 메시지 중심으로 연결하며, 검증되지 않은 정확도나 지연 수치는 기재하지 않습니다.
+
+### 문서 업데이트 원칙
+
+- 각 담당자는 자기 브랜치에서 소스와 상세 README를 관리합니다.
+- `main`은 역할·공통 일정·프로젝트 문서·브랜치별 현황을 연결하는 중앙 README로 유지합니다.
+- 새로운 기능을 실제로 실행해 확인한 경우 사용 환경, 실행 명령, 측정 조건 및 결과를 담당 브랜치에 먼저 기록한 뒤 이곳에 요약합니다.
