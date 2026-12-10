@@ -42,7 +42,7 @@
 | 임민호 · Jetson | [`minho/README.md`](https://github.com/lnh24390/voice_focus/blob/minho/README.md) | Jetson 환경 구성, NVIDIA 런타임 Docker 컨테이너 실행 예시, 모델 동시 구동·최적화 작업 계획 |
 | 이재용 · STT | [`jeayong/README.md`](https://github.com/lnh24390/voice_focus/blob/jeayong/README.md) | [STT 비교/CER](https://github.com/lnh24390/voice_focus/blob/jeayong/compare_stt.py), [Whisper 파인튜닝](https://github.com/lnh24390/voice_focus/blob/jeayong/finetune_whisper.py), [Zeroth 전처리](https://github.com/lnh24390/voice_focus/blob/jeayong/prepare_zeroth.py), [학습 환경 점검](https://github.com/lnh24390/voice_focus/blob/jeayong/check_train_env.py) |
 | 최모세 · 비전 | [`mosae/README.md`](https://github.com/lnh24390/voice_focus/blob/mosae/README.md) | [인물 추적](https://github.com/lnh24390/voice_focus/blob/mosae/person_tracking.py), [얼굴 크롭](https://github.com/lnh24390/voice_focus/blob/mosae/face_crop_function.py), [입술 거리 실험](https://github.com/lnh24390/voice_focus/blob/mosae/lip_distance_test.py), [가림 시험](https://github.com/lnh24390/voice_focus/blob/mosae/occlusion_test.py), [추적·입술 JSON 출력](https://github.com/lnh24390/voice_focus/blob/mosae/tracking_lip_output.py) |
-| 이남호 · 융합/UI | [`namho/README.md`](https://github.com/lnh24390/voice_focus/blob/namho/README.md) | [말풍선 데모](https://github.com/lnh24390/voice_focus/blob/namho/speech_bubbles.py), [발화자 매칭](https://github.com/lnh24390/voice_focus/blob/namho/speaker_matching.py), [STT+얼굴 추적 통합 실행](https://github.com/lnh24390/voice_focus/blob/namho/stt_face_tracking.py) |
+| 이남호 · 융합/UI | [`namho/README.md`](https://github.com/lnh24390/voice_focus/blob/namho/README.md) | [말풍선 데모](https://github.com/lnh24390/voice_focus/blob/namho/speech_bubbles.py), [발화자 매칭](https://github.com/lnh24390/voice_focus/blob/namho/speaker_matching.py), [초기 통합 실행 스크립트](https://github.com/lnh24390/voice_focus/blob/namho/stt_face_tracking.py), [최신 통합 실행 스크립트](stt_face_tracking_latest.py) |
 
 ### 현재까지 확인한 작업
 
@@ -52,6 +52,23 @@
 
 **비전/Jetson**: `mosae` 브랜치에는 YOLO11·ByteTrack 인물 추적, 얼굴 후보 크롭, 최대 5명의 MediaPipe 랜드마크, 거리별 유지율·FPS 기록, 가림 전후 ID 비교, 입술 좌표/MAR의 JSONL 진단 출력 코드가 있습니다. [전체 프레임·ROI 비교 실험](https://github.com/lnh24390/voice_focus/blob/mosae/lip_crop_comparison.py)도 포함됩니다. **`mouth_visible`은 사용자가 지정하는 수동 가림 레이블로 자동 발화 판정 `mouth_moving`과 다릅니다.** 비전 데이터의 `track_id`, `person_xyxy`, 타임스탬프는 공통 JSON 규약으로 변환해야 합니다. `minho` 브랜치에는 Jetson 설치 및 동시 구동 테스트 계획과 Docker 예시가 있습니다. 최종 FPS·지연·메모리·화자 인식률은 별도 실측 검증이 필요합니다.
 
+## 최신 통합 실행 스크립트
+
+[`stt_face_tracking_latest.py`](stt_face_tracking_latest.py)는 마이크 음성을 `faster-whisper`로 인식하고, 웹캠의 입 움직임과 음성을 동기화해 화자를 추정합니다. 웹 화면에 임시·확정 자막을 표시하며, 화자 근거가 부족하면 확정 결과의 `speaker_id`가 `null`일 수 있습니다. `--out`은 확정 결과를 JSONL로 저장합니다.
+
+전체 실행에는 마이크·웹캠, `sounddevice`/PortAudio, `faster-whisper`/CTranslate2와 비전 의존성(OpenCV·MediaPipe·FastAPI·Uvicorn)이 필요합니다. `transcribe_preview`를 제공하는 `stt_vad_stream.py`, `lip_speaker.py`, `publish_partial`을 지원하는 `Vision/face_tracking.py`의 호환 버전을 Python import 경로에 준비해야 합니다. 이 세 모듈은 현재 저장소에 포함되어 있지 않습니다. 오프라인 실행 시 `--model`에 로컬 Whisper 모델 경로를 전달하고, 필요하면 `FACE_MODEL_PATH`에 얼굴 랜드마크 모델 경로를 지정합니다.
+
+```bash
+python stt_face_tracking_latest.py --help
+python stt_face_tracking_latest.py --check-cuda
+python stt_face_tracking_latest.py --list-devices
+python stt_face_tracking_latest.py --host 127.0.0.1 --port 8765 --partial-interval 0 --out results.jsonl
+```
+
+- STT 기본값은 한국어(`ko`), `cuda`/`float16`, 빔 크기 `1`입니다. 지정 모델이 없으면 로컬 `faster-whisper-small`을 탐색하고, 발견되지 않으면 `small`을 사용합니다. CPU 실행은 `--device cpu --compute-type int8`을 지정합니다.
+- 임시 자막은 기본 1.2초 간격으로 갱신을 시도합니다. 위 예시처럼 `--partial-interval 0`을 지정하면 확정 자막만 사용합니다. `--av-offset-ms`는 영상이 오디오보다 늦을 때 양수로 지정합니다.
+- JSONL의 `start`·`end`는 세션 기준 초이며 `end_to_publish_s`는 음성 구간 끝부터 게시까지의 시간입니다.
+
 ### 인터페이스와 공통 예제
 
 - [공통 JSON 메시지 정의](docs/message_format.md) — `vision.frame`, `stt.segment`, `session_id`, 인물 ID, 음성 구간 및 타임스탬프 등 모듈 간 메시지 규약.
@@ -60,7 +77,7 @@
 - [STT 브랜치 인수인계·실험 자료](https://github.com/lnh24390/voice_focus/tree/jeayong) — 음성 비교, 학습 관련 스크립트와 데이터.
 - [융합 브랜치 실행 절차](https://github.com/lnh24390/voice_focus/blob/namho/README.md#통합-실행--stt--얼굴-추적-stt_face_trackingpy) — 실행 옵션과 환경 의존성 설명.
 
-**메시지 통합 주의:** 공통 메시지 규약의 `person_id`, `start_ms`/ `end_ms`와 통합 실행 스크립트의 `speaker_id`, `start`/ `end`(초 단위)는 그대로 같은 형식이 아닙니다. 최종 통합 전에 ID 의미와 밀리초/초 단위를 명시적으로 매핑해야 합니다. 실시간 STT는 확정 메시지 중심으로 연결하며, 검증되지 않은 정확도나 지연 수치는 기재하지 않습니다.
+**메시지 통합 주의:** 공통 메시지 규약의 `person_id`, `start_ms`/ `end_ms`와 통합 실행 스크립트의 `speaker_id`, `start`/ `end`(초 단위)는 그대로 같은 형식이 아닙니다. 최종 통합 전에 ID 의미와 밀리초/초 단위를 명시적으로 매핑해야 합니다. 확정 자막으로 연동할 때는 `--partial-interval 0`을 사용합니다.
 
 ### 문서 업데이트 원칙
 
