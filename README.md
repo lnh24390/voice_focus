@@ -208,6 +208,21 @@ JSONL 출력에는 `start`, `end`, `text`, `speaker_id`, `scores`, `lip_reasons`
 
 ## 최신 통합 실행 스크립트
 
+### Jetson Python 패키지
+
+[`requirement.txt`](requirement.txt)는 Jetson의 Linux ARM64·Python 3.10 환경에서 사용한 패키지 버전 목록입니다. PyTorch, TorchVision, ONNX Runtime GPU는 ARM64 전용 wheel을 사용하며, Ultralytics는 지정된 Git 커밋에서 설치됩니다. Windows나 x86_64 PC에서는 플랫폼에 맞는 패키지 구성이 필요합니다.
+
+Jetson에서 CTranslate2의 `ctranslate2-4.8.5-cp310-cp310-linux_aarch64.whl`을 `/tmp/ct2-wheel/`에 준비한 뒤, Python 3.10 가상환경에서 저장소 루트에서 실행합니다.
+
+```bash
+python -m pip install -r requirement.txt
+python -m pip check
+python stt_face_tracking_latest.py --check-cuda
+```
+
+wheel 준비와 CUDA 런타임 구성은 [Jetson Docker 안내](https://github.com/lnh24390/voice_focus/blob/minho/docker/README_v1.6.md)를 참고합니다. 마이크 사용에는 시스템 PortAudio 라이브러리도 필요합니다. 패키지 목록과 함께 카메라 모델, STT 모델 및 실행 스크립트가 요구하는 프로젝트 모듈을 준비해야 합니다.
+
+
 [`stt_face_tracking_latest.py`](stt_face_tracking_latest.py)는 마이크 음성을 `faster-whisper`로 인식하고, 웹캠의 입 움직임과 음성을 동기화해 화자를 추정합니다. 웹 화면에 임시·확정 자막을 표시하며, 화자 근거가 부족하면 확정 결과의 `speaker_id`가 `null`일 수 있습니다. `--out`은 확정 결과를 JSONL로 저장합니다.
 
 전체 실행에는 마이크·웹캠, `sounddevice`/PortAudio, `faster-whisper`/CTranslate2와 비전 의존성(OpenCV·MediaPipe·FastAPI·Uvicorn)이 필요합니다. `transcribe_preview`를 제공하는 `stt_vad_stream.py`, `lip_speaker.py`, `publish_partial`을 지원하는 `Vision/face_tracking.py`의 호환 버전을 Python import 경로에 준비해야 합니다. 이 세 모듈은 현재 저장소에 포함되어 있지 않습니다. 오프라인 실행 시 `--model`에 로컬 Whisper 모델 경로를 전달하고, 필요하면 `FACE_MODEL_PATH`에 얼굴 랜드마크 모델 경로를 지정합니다.
