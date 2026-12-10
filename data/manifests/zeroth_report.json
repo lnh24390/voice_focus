@@ -1,0 +1,40 @@
+{
+  "source": "kresnik/zeroth_korean",
+  "digits_applied": true,
+  "seed": 42,
+  "counts": {
+    "train": 19569,
+    "dev": 300,
+    "test_zeroth": 457
+  },
+  "hours": {
+    "train": 45.4,
+    "dev": 0.72,
+    "test_zeroth": 1.19
+  },
+  "speakers": {
+    "train": 102,
+    "dev": [
+      "109",
+      "123",
+      "195"
+    ],
+    "test_zeroth": 10
+  },
+  "split_info": {
+    "dev_speakers": [
+      "109",
+      "123",
+      "195"
+    ],
+    "removed_speaker_utts": 554,
+    "removed_by_sentence": 2140,
+    "dev_sentences": 300
+  },
+  "test_sentences_also_in_train": 416,
+  "text_stats_train": {
+    "n": 22263,
+    "has_digit": 7621,
+    "has_hangul_numeral_phrase": 374
+  }
+}

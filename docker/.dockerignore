@@ -1,0 +1,11 @@
+# Exclude everything by default
+**
+
+# Dockerfiles
+!Dockerfile_v1.6
+!Dockerfile_v1.6.faster-whisper
+
+# Build scripts
+!scripts/
+!scripts/install_mediapipe.py
+!scripts/install_faster_whisper.py
