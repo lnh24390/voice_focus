@@ -42,13 +42,13 @@
 | 임민호 · Jetson | [담당 문서](docs/team/minho.md) | [Jetson 장치 및 사양](docs/team/minho.md#장치-및-사양), [Jetson Docker 설치](docker/README_v1.6.md), [통합 실행 런처](run_av_caption.sh), [카메라·마이크 점검](3day/cam_audio_test.py) |
 | 이재용 · STT | [담당 문서](docs/team/jeayong.md) | [STT 비교/CER](compare_stt.py), [Whisper 파인튜닝](finetune_whisper.py), [Zeroth 전처리](prepare_zeroth.py), [학습 환경 점검](check_train_env.py) |
 | 최모세 · 비전 | [담당 문서](docs/team/mosae.md) | [인물 추적](person_tracking.py), [얼굴 크롭](face_crop_function.py), [입술 거리 실험](lip_distance_test.py), [가림 시험](occlusion_test.py), [추적·입술 JSON 출력](tracking_lip_output.py) |
-| 이남호 · 융합/UI | [담당 문서](docs/team/namho.md) | [말풍선 데모](speech_bubbles.py), [발화자 매칭](speaker_matching.py), [초기 통합 실행 스크립트](stt_face_tracking.py), [최신 통합 실행 스크립트](stt_face_tracking_latest.py) |
+| 이남호 · 융합/UI | [담당 문서](docs/team/namho.md) | [말풍선 데모](speech_bubbles.py), [발화자 매칭](speaker_matching.py), [초기 통합 실행 스크립트](stt_face_tracking.py), [최신 통합 실행 스크립트](stt_face_tracking_latest.py), [실험 노트북](stt_face_tracking.ipynb) |
 
 ### 현재까지 확인한 작업
 
 **음성 인식(STT)**: STT 모듈에는 마이크 레벨 확인, 거리별 녹음, STT 백엔드 비교, 문자 오류율(CER) 평가, 소음 합성, 대화 분할, Whisper 전체 학습/LoRA 학습 및 평가 코드가 있습니다. [Zeroth-Korean 데이터 분할 보고서](data/manifests/zeroth_report.json)의 기록상 train 19,569개(45.4시간), dev 300개(0.72시간), test 457개(1.19시간)입니다. 단, test 문장 457개 중 416개가 train 문장과 일치한다고 기록되어 있으므로, 독립 평가의 근거로는 주의가 필요합니다. 파인튜닝 완료·성능 향상은 별도 로그로 확인해야 합니다.
 
-**융합/UI**: `speech_bubbles.py`는 3명의 가상 인물에 한글 말풍선을 표시하는 데모이고, `speaker_matching.py`는 확정된 음성 구간과 인물별 입 움직임 구간의 겹침으로 화자 ID를 추정합니다. `stt_face_tracking.py`는 실시간 마이크 VAD·faster-whisper STT·웹캠 입 움직임을 같은 시간축에 동기화하고 웹 출력/JSONL 저장을 연결하는 통합 실행 코드입니다. 이 파일은 `stt_vad_stream.py`, `lip_speaker.py`, `Vision/face_tracking.py` 모듈에 의존하므로 필요한 모듈이 함께 준비되어야 실행됩니다.
+**융합/UI**: `speech_bubbles.py`는 가상 인물 3명의 한글 말풍선 데모, `speaker_matching.py`는 공통 JSON 메시지의 시간 겹침 기반 화자 매칭입니다. 최신 `stt_face_tracking_latest.py`는 SFace 얼굴 임베딩으로 ID를 추적하고 입술 움직임·음성 에너지의 동기화 근거로 발화 구간당 화자 1명 또는 미확인을 결정합니다. 확정 작업을 우선 처리하고 임시 자막은 최신 작업 1개만 유지합니다. 상세 실행 방법과 기존 버전의 차이는 [융합/UI 담당 문서](docs/team/namho.md#최신-통합-실행)에 정리했습니다.
 
 **비전/Jetson**: 비전 모듈에는 YOLO11·ByteTrack 인물 추적, 얼굴 후보 크롭, 최대 5명의 MediaPipe 랜드마크, 거리별 유지율·FPS 기록, 가림 전후 ID 비교, 입술 좌표/MAR의 JSONL 진단 출력 코드가 있습니다. [전체 프레임·ROI 비교 실험](lip_crop_comparison.py)도 포함됩니다. **`mouth_visible`은 사용자가 지정하는 수동 가림 레이블로 자동 발화 판정 `mouth_moving`과 다릅니다.** 비전 데이터의 `track_id`, `person_xyxy`, 타임스탬프는 공통 JSON 규약으로 변환해야 합니다. Jetson 문서에는 설치 및 동시 구동 테스트 계획과 Docker 예시가 있습니다. 최종 FPS·지연·메모리·화자 인식률은 별도 실측 검증이 필요합니다.
 
@@ -72,7 +72,7 @@ wheel 준비와 CUDA 런타임 구성은 [Jetson Docker 안내](docker/README_v1
 
 [`stt_face_tracking_latest.py`](stt_face_tracking_latest.py)는 마이크 음성을 `faster-whisper`로 인식하고, 웹캠의 입 움직임과 음성을 동기화해 화자를 추정합니다. 웹 화면에 임시·확정 자막을 표시하며, 화자 근거가 부족하면 확정 결과의 `speaker_id`가 `null`일 수 있습니다. `--out`은 확정 결과를 JSONL로 저장합니다.
 
-전체 실행에는 마이크·웹캠, `sounddevice`/PortAudio, `faster-whisper`/CTranslate2와 비전 의존성(OpenCV·MediaPipe·FastAPI·Uvicorn)이 필요합니다. `transcribe_preview`를 제공하는 `stt_vad_stream.py`, `lip_speaker.py`, `publish_partial`을 지원하는 `Vision/face_tracking.py`의 호환 버전을 Python import 경로에 준비해야 합니다. 이 세 모듈은 현재 저장소에 포함되어 있지 않습니다. 오프라인 실행 시 `--model`에 로컬 Whisper 모델 경로를 전달하고, 필요하면 `FACE_MODEL_PATH`에 얼굴 랜드마크 모델 경로를 지정합니다.
+전체 실행에는 마이크·웹캠, `sounddevice`/PortAudio, `faster-whisper`/CTranslate2와 비전 의존성(OpenCV·MediaPipe·FastAPI·Uvicorn)이 필요합니다. `transcribe_preview`를 제공하는 `stt_vad_stream.py`, `lip_speaker.py`, `publish_partial`을 지원하는 `Vision/face_tracking.py`의 호환 버전을 Python import 경로에 준비해야 합니다. 이 세 모듈은 현재 저장소에 포함되어 있지 않습니다. 오프라인 실행 시 `--model`에 로컬 Whisper 모델 경로를 전달하고, `FACE_MODEL_PATH`에 얼굴 랜드마크 모델 경로, `FACE_REID_MODEL_PATH`에 SFace ONNX 모델 경로를 지정할 수 있습니다. SFace는 최신판의 얼굴 ID 추적에 필수입니다. `main`의 `PROJECT_ROOT`는 실행 파일이 있는 저장소 루트입니다.
 
 ```bash
 python stt_face_tracking_latest.py --help
@@ -83,7 +83,8 @@ python stt_face_tracking_latest.py --host 127.0.0.1 --port 8765 --partial-interv
 
 - STT 기본값은 한국어(`ko`), `cuda`/`float16`, 빔 크기 `1`입니다. 지정 모델이 없으면 로컬 `faster-whisper-small`을 탐색하고, 발견되지 않으면 `small`을 사용합니다. CPU 실행은 `--device cpu --compute-type int8`을 지정합니다.
 - 임시 자막은 기본 1.2초 간격으로 갱신을 시도합니다. 위 예시처럼 `--partial-interval 0`을 지정하면 확정 자막만 사용합니다. `--av-offset-ms`는 영상이 오디오보다 늦을 때 양수로 지정합니다.
-- JSONL의 `start`·`end`는 세션 기준 초이며 `end_to_publish_s`는 음성 구간 끝부터 게시까지의 시간입니다.
+- JSONL의 `start`·`end`는 세션 기준 초이며 `end_to_publish_s`는 기록된 오디오 구간 끝부터 게시까지의 시간입니다. 브라우저의 실제 표시 시간은 포함하지 않습니다. `--out` 파일은 실행할 때 덮어쓰므로 기록을 보관하려면 다른 파일명을 사용합니다.
+- 실제 장비의 정확도·P95 지연·장시간 안정성은 별도 실측이 필요합니다. 장치 분리 후 자동 재연결은 이 실행 파일에 구현되어 있지 않습니다.
 
 ### 인터페이스와 공통 예제
 
@@ -91,7 +92,7 @@ python stt_face_tracking_latest.py --host 127.0.0.1 --port 8765 --partial-interv
 - [6인 예시 JSON](docs/voice_focus_examples.json) — 통합 및 발화자 매칭에 사용하는 예제 메시지.
 - [비전 구현·실험 설명](docs/team/mosae.md) — 인물 추적, 입술 랜드마크, 가림 실험, JSONL 진단 데이터와 실행 주의사항.
 - [STT 인수인계·실험 자료](docs/team/jeayong.md) — 음성 비교, 학습 관련 스크립트와 데이터.
-- [융합 실행 절차](docs/team/namho.md#통합-실행--stt--얼굴-추적-stt_face_trackingpy) — 실행 옵션과 환경 의존성 설명.
+- [융합 실행 절차](docs/team/namho.md#최신-통합-실행) — 실행 옵션과 환경 의존성 설명.
 
 **메시지 통합 주의:** 공통 메시지 규약의 `person_id`, `start_ms`/ `end_ms`와 통합 실행 스크립트의 `speaker_id`, `start`/ `end`(초 단위)는 그대로 같은 형식이 아닙니다. 최종 통합 전에 ID 의미와 밀리초/초 단위를 명시적으로 매핑해야 합니다. 확정 자막으로 연동할 때는 `--partial-interval 0`을 사용합니다.
 
