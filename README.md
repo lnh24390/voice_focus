@@ -206,6 +206,25 @@ python stt_face_tracking.py --device cpu --compute-type int8
 
 JSONL 출력에는 `start`, `end`, `text`, `speaker_id`, `scores`, `lip_reasons`, `lip_similarity`, `latency`, `proc`, `stt_s`, `dur`, `session_start_ns` 등이 포함됩니다. 시간 구간은 초 단위이고, `latency`, `proc`, `stt_s`, `dur` 역시 초 단위입니다. 실제 장치에서의 동작·정확도·지연 시간은 별도로 검증해야 합니다.
 
+## 최신 통합 실행 스크립트
+
+[`stt_face_tracking_latest.py`](stt_face_tracking_latest.py)는 마이크 음성을 `faster-whisper`로 인식하고, 웹캠의 입 움직임과 음성을 동기화해 화자를 추정합니다. 웹 화면에 임시·확정 자막을 표시하며, 화자 근거가 부족하면 확정 결과의 `speaker_id`가 `null`일 수 있습니다. `--out`은 확정 결과를 JSONL로 저장합니다.
+
+전체 실행에는 마이크·웹캠, `sounddevice`/PortAudio, `faster-whisper`/CTranslate2와 비전 의존성(OpenCV·MediaPipe·FastAPI·Uvicorn)이 필요합니다. `transcribe_preview`를 제공하는 `stt_vad_stream.py`, `lip_speaker.py`, `publish_partial`을 지원하는 `Vision/face_tracking.py`의 호환 버전을 Python import 경로에 준비해야 합니다. 이 세 모듈은 현재 저장소에 포함되어 있지 않습니다. 오프라인 실행 시 `--model`에 로컬 Whisper 모델 경로를 전달하고, 필요하면 `FACE_MODEL_PATH`에 얼굴 랜드마크 모델 경로를 지정합니다.
+
+```bash
+python stt_face_tracking_latest.py --help
+python stt_face_tracking_latest.py --check-cuda
+python stt_face_tracking_latest.py --list-devices
+python stt_face_tracking_latest.py --host 127.0.0.1 --port 8765 --partial-interval 0 --out results.jsonl
+```
+
+- STT 기본값은 한국어(`ko`), `cuda`/`float16`, 빔 크기 `1`입니다. 지정 모델이 없으면 로컬 `faster-whisper-small`을 탐색하고, 발견되지 않으면 `small`을 사용합니다. CPU 실행은 `--device cpu --compute-type int8`을 지정합니다.
+- 임시 자막은 기본 1.2초 간격으로 갱신을 시도합니다. 위 예시처럼 `--partial-interval 0`을 지정하면 확정 자막만 사용합니다. `--av-offset-ms`는 영상이 오디오보다 늦을 때 양수로 지정합니다.
+- JSONL의 `start`·`end`는 세션 기준 초이며 `end_to_publish_s`는 음성 구간 끝부터 게시까지의 시간입니다.
+
+`namho` 브랜치 루트에서 실행할 때 프로젝트 모델의 경로를 `--model`과 `FACE_MODEL_PATH`로 명시할 수 있습니다.
+
 ## Voice Focus 모듈 간 JSON 메시지
 
 상태: Day 2 검토 초안
