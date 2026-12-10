@@ -39,7 +39,7 @@
 
 | 담당 | 상세 README | 주요 작업·자료 |
 | --- | --- | --- |
-| 임민호 · Jetson | [담당 문서](docs/team/minho.md) | [Jetson Docker 설치](docker/README_v1.6.md), [통합 실행 런처](run_av_caption.sh), [카메라·마이크 점검](3day/cam_audio_test.py) |
+| 임민호 · Jetson | [담당 문서](docs/team/minho.md) | [Jetson 장치 및 사양](docs/team/minho.md#장치-및-사양), [Jetson Docker 설치](docker/README_v1.6.md), [통합 실행 런처](run_av_caption.sh), [카메라·마이크 점검](3day/cam_audio_test.py) |
 | 이재용 · STT | [담당 문서](docs/team/jeayong.md) | [STT 비교/CER](compare_stt.py), [Whisper 파인튜닝](finetune_whisper.py), [Zeroth 전처리](prepare_zeroth.py), [학습 환경 점검](check_train_env.py) |
 | 최모세 · 비전 | [담당 문서](docs/team/mosae.md) | [인물 추적](person_tracking.py), [얼굴 크롭](face_crop_function.py), [입술 거리 실험](lip_distance_test.py), [가림 시험](occlusion_test.py), [추적·입술 JSON 출력](tracking_lip_output.py) |
 | 이남호 · 융합/UI | [담당 문서](docs/team/namho.md) | [말풍선 데모](speech_bubbles.py), [발화자 매칭](speaker_matching.py), [초기 통합 실행 스크립트](stt_face_tracking.py), [최신 통합 실행 스크립트](stt_face_tracking_latest.py) |
