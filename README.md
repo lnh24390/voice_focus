@@ -25,6 +25,7 @@
 | Day 10 | 보드 | 필수 | 안정화·연속 구동 테스트 | 시연 시나리오로 연속 구동해도 비정상 종료가 없음 | 게이트 3 |
 | Day 11 | 보드 | 필수 | 최종 지표 측정(지연·FPS·메모리) | 최종값을 표로 기록 | Day 10 ① |
 
+
 <details>
 <summary>세부 작업 단계</summary>
 
@@ -100,6 +101,16 @@
 </details>
 
 공통 업무와 최신 진행 상태는 [Voice Focus 작업표](https://docs.google.com/spreadsheets/d/1VAoUZtMIKrxa0aBEbuFzzWiPScIsUTRI/edit?gid=1821804924#gid=1821804924)에서 확인할 수 있습니다.
+
+## 장치 및 사양
+| 장치 | Jetson Orin Nano |
+| --- | :---: |
+| JetPack | 6.2.3 |
+| Python | 3.10.12 |
+| L4T | 36.5.2 |
+| 아키텍처 | aarch64 (ARM64) |
+| CUDA | 12.6 |
+| Ubuntu | 22.04 |
 
 # 설치 과정 (Jetson 라이브러리·컨테이너 설치 착수 (①와 짝))
 
