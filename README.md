@@ -90,6 +90,19 @@ python stt_face_tracking_latest.py --host 127.0.0.1 --port 8765 --partial-interv
 
 [최신 통합 스크립트](stt_face_tracking_latest.py#L139)에서 SFace는 얼굴을 비교할 벡터를 만들고, `FaceEmbeddingTracker`는 그 벡터를 바탕으로 `track_id`를 결정합니다.
 
+![1. 검출 · 12초 뒤 다시 나타난 얼굴에서 특징점 다섯 개 검출](docs/images/sface/01-detection.png)
+
+![2. 정렬 · 양쪽 눈, 코, 양쪽 입꼬리로 얼굴 정렬](docs/images/sface/02-alignment.png)
+
+![3. 임베딩 · SFace가 얼굴을 정규화한 특징 벡터로 변환](docs/images/sface/03-embedding.png)
+
+![4. 유사도 비교 · ID 1은 0.88, ID 2는 0.30, 예시 기준선은 0.48](docs/images/sface/04-similarity.png)
+
+![5. ID 결정 · 유사도와 점수 차 기준을 통과해 기존 ID 1 복구](docs/images/sface/05-id-decision.png)
+
+<details>
+<summary>처리 흐름과 ID 판정 조건</summary>
+
 **1. 얼굴 검출부터 유사도 계산까지**
 
 ```mermaid
@@ -115,6 +128,8 @@ flowchart TD
     F -->|같은 프레임에서 일치| E
     F -->|일치하는 후보 없음| H["임시 후보 저장 · 다음 프레임 대기"]
 ```
+
+</details>
 
 예를 들어 같은 세션에서 다시 나타난 얼굴의 유사도가 `ID 1`에 `0.88`, `ID 2`에 `0.30`이고 기준을 `0.48`로 설정했다면, `ID 1`을 아직 다른 얼굴에 할당하지 않은 프레임에서 `ID 1`을 복구합니다. 마지막 관측 기록이 만료된 뒤에도 기준 벡터는 세션 메모리에 남아 재인식에 사용됩니다.
 
