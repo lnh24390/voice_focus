@@ -10,6 +10,8 @@
 | 파일 | 용도 |
 | --- | --- |
 | [stt_face_tracking_latest.py](../../stt_face_tracking_latest.py) | 최신 통합 실행: STT, 얼굴 ID 추적, 입술·음성 동기화, 임시·확정 자막 |
+| [stt_face_tracking_v5.py](../../stt_face_tracking_v5.py) | v5 통합 실행 · 구간별 화자 판정과 선택적 SpeechBrain 음성 매칭 |
+| [stt_face_tracking_v5.ipynb](../../stt_face_tracking_v5.ipynb) | v5 코드 해설 · 14개 코드 구간과 한국어 설명 |
 | [stt_face_tracking.py](../../stt_face_tracking.py) | 이전 통합 실행 버전. 최신판과 기본값·화자 판정 방식이 다름 |
 | [stt_face_tracking.ipynb](../../stt_face_tracking.ipynb) | 실험용 노트북 |
 | [speaker_matching.py](../../speaker_matching.py) | 공통 JSON 메시지로 실행하는 시간 겹침 기반 화자 매칭 |
@@ -76,6 +78,14 @@ Windows에서는 맑은 고딕, Ubuntu·Jetson에서는 나눔고딕의 기본 �
 `main` 최신판의 `PROJECT_ROOT`는 **실행 파일이 있는 디렉터리**(`Path(__file__).resolve().parent`)입니다. 저장소 루트에 실행 파일이 있으므로 자동 모델 탐색은 저장소의 `data/`, `models/`, `docker/models/`를 기준으로 합니다. 다른 위치의 모델은 위 환경변수와 `--model`로 경로를 명시합니다. 환경변수는 실행 전에 설정하며, PyCharm에서는 실행 구성의 환경변수 항목에 지정합니다.
 
 STT 모델은 `STT_MODEL_PATH` → `/models/faster-whisper-small` → `PROJECT_ROOT/models/hf/hub/models--Systran--faster-whisper-small`의 캐시 → `small` 순으로 탐색합니다. 자동 로컬 탐색에서는 `model.bin`, `config.json`, `tokenizer.json`을 확인합니다. `--offline` 실행 전 모델 파일을 준비해야 합니다.
+
+### v5 코드 해설 노트북
+
+[stt_face_tracking_v5.ipynb](../../stt_face_tracking_v5.ipynb)는 [v5 실행 코드](../../stt_face_tracking_v5.py)를 14개 코드 구간으로 나누고, 각 구간의 역할과 판정 조건을 한국어로 설명합니다. GitHub에서 미리 보거나 Jupyter에서 열어 위에서부터 읽을 수 있습니다.
+
+v5는 긴 발화의 여러 구간에서 입술·음성 동기화를 다시 평가하고, 일부 구간에만 화자 근거가 있을 때 화자가 확인된 자막과 미확인 자막을 구분할 수 있습니다. SpeechBrain ECAPA 음성 매칭은 선택 기능입니다.
+
+실시간 실행에는 위의 호환 모듈과 모델이 필요합니다. v5 스크립트의 자동 모델 탐색 기준은 스크립트가 있는 폴더의 상위 폴더입니다. 실제 위치에 맞춰 `STT_MODEL_PATH`, `FACE_MODEL_PATH`, `FACE_REID_MODEL_PATH`를 지정할 수 있습니다. 사용 옵션은 저장소 루트에서 `python stt_face_tracking_v5.py --help`로 확인합니다.
 
 ### 패키지 설치
 

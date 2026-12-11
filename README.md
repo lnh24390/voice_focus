@@ -42,7 +42,7 @@
 | 임민호 · Jetson | [담당 문서](docs/team/minho.md) | [Jetson 장치 및 사양](docs/team/minho.md#장치-및-사양), [Jetson Docker 설치](docker/README_v1.6.md), [통합 실행 런처](run_av_caption.sh), [카메라·마이크 점검](3day/cam_audio_test.py) |
 | 이재용 · STT | [담당 문서](docs/team/jeayong.md) | [STT 비교/CER](compare_stt.py), [Whisper 파인튜닝](finetune_whisper.py), [Zeroth 전처리](prepare_zeroth.py), [학습 환경 점검](check_train_env.py) |
 | 최모세 · 비전 | [담당 문서](docs/team/mosae.md) | [인물 추적](person_tracking.py), [얼굴 크롭](face_crop_function.py), [입술 거리 실험](lip_distance_test.py), [가림 시험](occlusion_test.py), [추적·입술 JSON 출력](tracking_lip_output.py) |
-| 이남호 · 융합/UI | [담당 문서](docs/team/namho.md) | [말풍선 데모](speech_bubbles.py), [발화자 매칭](speaker_matching.py), [초기 통합 실행 스크립트](stt_face_tracking.py), [최신 통합 실행 스크립트](stt_face_tracking_latest.py), [실험 노트북](stt_face_tracking.ipynb) |
+| 이남호 · 융합/UI | [담당 문서](docs/team/namho.md) | [말풍선 데모](speech_bubbles.py), [발화자 매칭](speaker_matching.py), [초기 통합 실행 스크립트](stt_face_tracking.py), [최신 통합 실행 스크립트](stt_face_tracking_latest.py), [실험 노트북](stt_face_tracking.ipynb), [v5 실행 코드](stt_face_tracking_v5.py), [v5 코드 해설 노트북](stt_face_tracking_v5.ipynb) |
 
 ### 현재까지 확인한 작업
 
@@ -53,6 +53,10 @@
 **비전/Jetson**: 비전 모듈에는 YOLO11·ByteTrack 인물 추적, 얼굴 후보 크롭, 최대 5명의 MediaPipe 랜드마크, 거리별 유지율·FPS 기록, 가림 전후 ID 비교, 입술 좌표/MAR의 JSONL 진단 출력 코드가 있습니다. [전체 프레임·ROI 비교 실험](lip_crop_comparison.py)도 포함됩니다. **`mouth_visible`은 사용자가 지정하는 수동 가림 레이블로 자동 발화 판정 `mouth_moving`과 다릅니다.** 비전 데이터의 `track_id`, `person_xyxy`, 타임스탬프는 공통 JSON 규약으로 변환해야 합니다. Jetson 문서에는 설치 및 동시 구동 테스트 계획과 Docker 예시가 있습니다. 최종 FPS·지연·메모리·화자 인식률은 별도 실측 검증이 필요합니다.
 
 ## 최신 통합 실행 스크립트
+
+### v5 코드 해설 노트북
+
+[v5 노트북](stt_face_tracking_v5.ipynb)은 얼굴 ID 추적, 마이크·VAD, 입술·음성 동기화, 화자 판정과 자막 게시를 14개 코드 구간으로 나누어 한국어로 설명합니다. v5의 모델 경로와 실행 조건은 [융합/UI 담당 문서](docs/team/namho.md#v5-코드-해설-노트북)에 정리했습니다.
 
 ### Jetson Python 패키지
 
