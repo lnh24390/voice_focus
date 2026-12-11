@@ -98,7 +98,8 @@ python stt_face_tracking_latest.py --host 127.0.0.1 --port 8765 --partial-interv
 
 ![4. 유사도 비교 · ID 1은 0.88, ID 2는 0.30, 예시 기준선은 0.48](docs/images/sface/04-similarity.png)
 
-![5. ID 결정 · 유사도와 점수 차 기준을 통과해 기존 ID 1 복구](<img width="743" height="220" alt="image" src="https://github.com/user-attachments/assets/9a9b3e4e-1552-4414-9d4f-b9e49f398732" />
+!<img width="743" height="220" alt="image" src="https://github.com/user-attachments/assets/4047e0b5-7d49-4327-86ed-668ed671a3d4" />
+
 )
 
 <details>
