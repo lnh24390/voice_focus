@@ -31,6 +31,18 @@
 - 실시간 자막 시스템의 개발 배경, 구성, 추진 일정과 검증 계획을 정리했습니다. [프로젝트 수행계획서](https://docs.google.com/document/d/1JeGlGCsKwL7tt9XcfGnl0qA_tdnhMQhP/edit#heading=h.5mtpw8vlgiji)
 - 오디오·비전 융합 실시간 자막 프로토타입의 기능, 성능, 인터페이스와 검증 기준을 정리했습니다. [요구사항 명세서](https://docs.google.com/document/d/1G0p3e8qiZRAlw7C18ZzUILZIxEHK2cvl/edit#heading=h.bd299wrb2v53)
 
+## 발표·시연 자료와 STT 압축본
+
+GitHub Releases에 올라온 발표 자료, 시연·테스트 영상, STT 압축본을 아래에서 확인할 수 있습니다. [전체 태그](https://github.com/lnh24390/voice_focus/tags) · [전체 릴리스](https://github.com/lnh24390/voice_focus/releases)
+
+| 태그 | 자료 | 다운로드 |
+| --- | --- | --- |
+| [`ppt`](https://github.com/lnh24390/voice_focus/releases/tag/ppt) | 프로젝트 발표 자료 (PowerPoint) | [default.pptx](https://github.com/lnh24390/voice_focus/releases/download/ppt/default.pptx) |
+| [`vidio`](https://github.com/lnh24390/voice_focus/releases/tag/vidio) | 시연·테스트 영상 3개. 릴리스에서 `camera_test.webm`을 시청용으로 안내합니다. | **[camera_test.webm](https://github.com/lnh24390/voice_focus/releases/download/vidio/camera_test.webm)** · [2026-12-11.113958.mp4](https://github.com/lnh24390/voice_focus/releases/download/vidio/2026-12-11.113958.mp4) · [TEST.mp4](https://github.com/lnh24390/voice_focus/releases/download/vidio/TEST.mp4) |
+| [`zip`](https://github.com/lnh24390/voice_focus/releases/tag/zip) | STT 자료 ZIP 5개 (총 약 8.94 GB) | [STT_01_of_05.zip](https://github.com/lnh24390/voice_focus/releases/download/zip/STT_01_of_05.zip) · [STT_02_of_05.zip](https://github.com/lnh24390/voice_focus/releases/download/zip/STT_02_of_05.zip) · [STT_03_of_05.zip](https://github.com/lnh24390/voice_focus/releases/download/zip/STT_03_of_05.zip) · [STT_04_of_05.zip](https://github.com/lnh24390/voice_focus/releases/download/zip/STT_04_of_05.zip) · [STT_05_of_05.zip](https://github.com/lnh24390/voice_focus/releases/download/zip/STT_05_of_05.zip) |
+
+STT 자료 전체는 `zip` 릴리스에서 01~05번 파일을 모두 내려받으면 됩니다. `vidio` 릴리스에도 같은 01·02번 ZIP 파일이 첨부되어 있습니다.
+
 ## 통합 저장소 구성
 
 `main`에 Jetson, STT, 비전, 융합/UI의 코드와 문서, 저장소에 등록된 STT 평가 자료를 모았습니다. 각 구성요소의 실행 환경과 진행 상태는 담당 문서에서 확인할 수 있습니다.
